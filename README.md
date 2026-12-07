@@ -7,8 +7,6 @@
 - **Google Sheet**: dữ liệu FAQ tại sheet `FAQ`, lịch sử hỏi đáp tại sheet `Log`.
 - **AI API**: tổng hợp câu trả lời dựa trên các dòng FAQ liên quan.
 
-Google Sheet mặc định: <https://docs.google.com/spreadsheets/d/1FInDbuWzXhh6vJ-EqaYxA5aIxZ19pVrrG_lS0imOhY4/edit?usp=drive_link>
-
 ## Cấu trúc sheet
 
 ### Sheet `FAQ`
@@ -35,7 +33,7 @@ Apps Script tự tạo sheet `Log` nếu chưa có và ghi các cột:
    - `OPENAI_API_KEY`: khóa API cho endpoint AI tương thích OpenAI.
    - `AI_MODEL` (tùy chọn): model muốn dùng. Mặc định là `gpt-4o-mini`.
    - `OPENAI_BASE_URL` (tùy chọn): mặc định `https://api.openai.com/v1/chat/completions`.
-   - `SPREADSHEET_ID` (tùy chọn): mặc định dùng sheet trong đề bài.
+   - `SPREADSHEET_ID`: ID của Google Sheet hiện dùng. Chỉ lưu giá trị trong Script properties của Apps Script.
 4. Chọn **Deploy > New deployment > Web app**.
 5. Thiết lập:
    - **Execute as**: `Me`.

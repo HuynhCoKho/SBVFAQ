@@ -8,11 +8,10 @@
  * - OPENAI_API_KEY: API key for an OpenAI-compatible chat/completions endpoint.
  *
  * Optional Script Properties:
- * - SPREADSHEET_ID: defaults to the sheet in this project brief.
+ * - SPREADSHEET_ID: required in Script properties.
  * - AI_MODEL: defaults to gpt-4o-mini.
  * - OPENAI_BASE_URL: defaults to https://api.openai.com/v1/chat/completions.
  */
-const DEFAULT_SPREADSHEET_ID = '1FInDbuWzXhh6vJ-EqaYxA5aIxZ19pVrrG_lS0imOhY4';
 const FAQ_SHEET_NAME = 'FAQ';
 const LOG_SHEET_NAME = 'Log';
 const ACTIVE_STATUS = 'hieu luc';
@@ -48,8 +47,9 @@ function answerQuestion_(question) {
 
 function getSpreadsheet_() {
   const properties = PropertiesService.getScriptProperties();
-  const spreadsheetId = properties.getProperty('SPREADSHEET_ID') || DEFAULT_SPREADSHEET_ID;
-  return SpreadsheetApp.openById(spreadsheetId);
+  const spreadsheetId = properties.getProperty('SPREADSHEET_ID');
+  if (!spreadsheetId || !spreadsheetId.trim()) throw new Error('Thiếu cấu hình SPREADSHEET_ID trong Script properties.');
+  return SpreadsheetApp.openById(spreadsheetId.trim());
 }
 
 function getFaqRows_() {
