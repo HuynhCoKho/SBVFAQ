@@ -1,4 +1,8 @@
-var SPREADSHEET_ID = '1FInDbuWzXhh6vJ-EqaYxA5aIxZ19pVrrG_lS0imOhY4';
+function openKnowledgeSpreadsheet_() {
+  var id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
+  if (!id || !id.trim()) throw new Error('Thiếu cấu hình SPREADSHEET_ID trong Script properties.');
+  return SpreadsheetApp.openById(id.trim());
+}
 var FAQ_SHEET_NAME = 'FAQ';
 var VANBAN_SHEET_NAME = 'VANBAN';
 var LOG_SHEET_NAME = 'LOG';
@@ -62,7 +66,7 @@ function loadKnowledge_() {
   var cache = CacheService.getScriptCache();
   var cached = cache.get(KNOWLEDGE_CACHE_KEY);
   if (cached) return JSON.parse(cached);
-  var spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var spreadsheet = openKnowledgeSpreadsheet_();
   var data = {
     faq: readSheetObjects_(spreadsheet, FAQ_SHEET_NAME).filter(function (row) { return isActive_(row.STATUS || row['HIỆU LỰC'] || row['HIEU LUC']); }),
     vanban: readSheetObjects_(spreadsheet, VANBAN_SHEET_NAME).filter(function (row) { return isActive_(row['HIỆU LỰC'] || row['HIEU LUC'] || row.STATUS); })
@@ -73,7 +77,7 @@ function loadKnowledge_() {
 
 function loadLinks_() {
   var fallback = { topics: [], tools: [] };
-  var spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var spreadsheet = openKnowledgeSpreadsheet_();
   var sheet = spreadsheet.getSheetByName(LINKS_SHEET_NAME);
   if (!sheet) return fallback;
   var rows = readSheetObjects_(spreadsheet, LINKS_SHEET_NAME);
@@ -364,10 +368,10 @@ function addLateReportScopeWarning_(question, answer) {
   return answer + '\n\nLưu ý phạm vi: nội dung trên chỉ nên hiểu cho trường hợp báo cáo kỳ tháng 4/2026 bị ghi quá hạn do chuyển đổi dữ liệu sang Trang điện tử theo thông báo nguồn. Với các kỳ báo cáo khác, việc nộp trễ/quá hạn vẫn có thể bị xem xét chế tài xử phạt theo quy định áp dụng.';
 }
 
-function appendLog_(question, answer, meta) { try { meta = meta || {}; var ss = SpreadsheetApp.openById(SPREADSHEET_ID); var sheet = ss.getSheetByName(LOG_SHEET_NAME) || ss.insertSheet(LOG_SHEET_NAME); ensureLogHeader_(sheet); sheet.appendRow([new Date(), meta.asker || 'Ẩn danh', question, answer, meta.source || '', meta.userAgent || '']); } catch (err) {} }
+function appendLog_(question, answer, meta) { try { meta = meta || {}; var ss = openKnowledgeSpreadsheet_(); var sheet = ss.getSheetByName(LOG_SHEET_NAME) || ss.insertSheet(LOG_SHEET_NAME); ensureLogHeader_(sheet); sheet.appendRow([new Date(), meta.asker || 'Ẩn danh', question, answer, meta.source || '', meta.userAgent || '']); } catch (err) {} }
 function ensureLogHeader_(sheet) { var headers = ['NGÀY GIỜ', 'NGƯỜI HỎI', 'CÂU HỎI', 'CÂU TRẢ LỜI', 'NGUỒN', 'TRÌNH DUYỆT']; if (sheet.getLastRow() === 0) { sheet.appendRow(headers); return; } var current = sheet.getRange(1, 1, 1, headers.length).getDisplayValues()[0]; if (headers.some(function (h, i) { return current[i] !== h; })) sheet.getRange(1, 1, 1, headers.length).setValues([headers]); }
 function ensureLinksHeader_(sheet) { var headers = ['TYPE', 'TITLE', 'URL', 'STATUS']; if (sheet.getLastRow() === 0) { sheet.appendRow(headers); return; } var current = sheet.getRange(1, 1, 1, headers.length).getDisplayValues()[0]; if (headers.some(function (h, i) { return current[i] !== h; })) sheet.getRange(1, 1, 1, headers.length).setValues([headers]); }
-function setupAuthorization() { var ss = SpreadsheetApp.openById(SPREADSHEET_ID); ensureLogHeader_(ss.getSheetByName(LOG_SHEET_NAME) || ss.insertSheet(LOG_SHEET_NAME)); ensureLinksHeader_(ss.getSheetByName(LINKS_SHEET_NAME) || ss.insertSheet(LINKS_SHEET_NAME)); loadKnowledge_(); loadLinks_(); return 'Đã cấp quyền và kết nối được Google Sheet.'; }
+function setupAuthorization() { var ss = openKnowledgeSpreadsheet_(); ensureLogHeader_(ss.getSheetByName(LOG_SHEET_NAME) || ss.insertSheet(LOG_SHEET_NAME)); ensureLinksHeader_(ss.getSheetByName(LINKS_SHEET_NAME) || ss.insertSheet(LINKS_SHEET_NAME)); loadKnowledge_(); loadLinks_(); return 'Đã cấp quyền và kết nối được Google Sheet.'; }
 function renderChatUi_() { var html = '<!doctype html><html lang="vi"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hỏi đáp quy định NHNN</title><style>body{font-family:Arial,sans-serif;margin:24px;max-width:760px;color:#17202a}textarea{width:100%;box-sizing:border-box;padding:10px;line-height:1.45}button{margin-top:12px;padding:10px 14px;background:#0f766e;color:white;border:0;border-radius:8px;font-weight:700}.disclaimer{margin:16px 0;padding:12px;border:1px solid #f0caca;border-radius:8px;color:#b30000;background:#fffafa;font-size:13px;font-style:italic;line-height:1.5}pre{white-space:pre-wrap;line-height:1.5}</style></head><body><h1>Hỏi đáp quy định NHNN</h1><p>Bạn hãy nhập câu hỏi, tôi sẽ cố gắng trả lời dựa trên dữ liệu hiện có. Nếu cần tra cứu chuyên sâu hơn theo từng nhóm quy định, bạn có thể mở các link tra cứu nhanh theo chủ đề ở trang GitHub Pages.</p><p class="disclaimer">Dự án miễn phí có sử dụng AI, chỉ mang tính chất tham khảo. Vui lòng đối chiếu với quy định hiện hành trước khi áp dụng.</p><form id="form"><textarea id="question" rows="4" placeholder="Nhập câu hỏi"></textarea><button type="submit">Gửi câu hỏi</button></form><pre id="answer"></pre><script>document.getElementById("form").addEventListener("submit",function(e){e.preventDefault();var q=document.getElementById("question").value.trim();var a=document.getElementById("answer");if(!q)return;a.textContent="Đang xử lý...";google.script.run.withSuccessHandler(function(p){a.textContent=p&&p.ok?p.answer:(p&&p.error)||"Có lỗi."}).withFailureHandler(function(err){a.textContent=err.message||String(err)}).askFromUi(q,{asker:"Ẩn danh",userAgent:navigator.userAgent})});</script></body></html>'; return HtmlService.createHtmlOutput(html).setTitle('Hỏi đáp quy định NHNN').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL); }
 function output_(callback, payload) { if (callback) { var safeCallback = callback.replace(/[^\w.$]/g, ''); return ContentService.createTextOutput(safeCallback + '(' + JSON.stringify(payload) + ');').setMimeType(ContentService.MimeType.JAVASCRIPT); } return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(ContentService.MimeType.JSON); }
 function isActive_(value) { var text = String(value || '').trim().toLowerCase(); return !text || text === 'hiệu lực' || text === 'hieu luc' || text === 'active'; }

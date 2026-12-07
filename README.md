@@ -21,6 +21,7 @@ Mô hình hiện tại:
 1. Mở Apps Script gắn với Google Sheet.
 2. Dán nội dung file `apps-script/Code.gs`.
 3. Vào `Project Settings > Script properties`, thêm:
+   - `SPREADSHEET_ID`: ID của Google Sheet hiện dùng. Chỉ lưu giá trị trong Script properties của Apps Script.
    - `OPENAI_API_KEY`: API key OpenAI.
    - `OPENAI_MODEL`: tùy chọn, mặc định là `gpt-4o-mini`.
 4. Bấm `Save`.
